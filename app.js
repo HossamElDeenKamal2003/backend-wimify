@@ -1,11 +1,20 @@
+// app.js - في أول ملف
+const dotenv = require("dotenv");
+dotenv.config(); // ✅ ده مهم جداً! كل worker يحتاجه
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
-const router = require('./domain/interface/routes/index.js'); // لاحظ إضافة .js
-const connectDB = require('./config/dbConfig.js');
+const router = require('./src/domain/interface/routes/index.js');
+const connectDB = require('./src/config/dbConfig.js');
+
+console.log(`📦 App.js loaded in process ${process.pid}`);
+console.log('USE_REDIS in app.js:', process.env.USE_REDIS); // للتأكد
+
 const app = express();
-const MONGO_URI = process.env.MONGO_URI
+const MONGO_URI = process.env.MONGO_URI;
+
 // Middlewares
 app.use(express.json());
 app.use(cors());
@@ -21,7 +30,9 @@ app.get("/", (req, res) => {
 app.get("/about", (req, res) => {
   res.json({ message: "About KamalFy" });
 });
+
 connectDB(MONGO_URI).catch((err) => {
     console.error('Failed to connect to MongoDB:', err);
 });
-module.exports = app; // بدلاً من export default app
+
+module.exports = app;

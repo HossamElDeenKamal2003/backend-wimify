@@ -46,7 +46,7 @@ class users {
         }
     }
 
-     async login(data){
+    async login(data){
         try{
             const user = await globalusers.findOne({ phoneNumber: data.phoneNumber });
             if(!user){

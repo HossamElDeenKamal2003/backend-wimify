@@ -1,20 +1,27 @@
-// استخدام require بدلاً من import
+// server.js
 const dotenv = require("dotenv");
-dotenv.config(); // ده يقرأ ملف .env ويخلي المتغيرات متاحة في process.env
+dotenv.config(); // ✅ ده شغال في الماستر
 
 const cluster = require("cluster");
 const os = require("os");
-const app = require("./src/app.js"); // أو ./src/app لو مش محتاج الامتداد
+const app = require("./app.js");
 
 const PORT = process.env.PORT || 3000;
 const numCPUs = os.cpus().length;
 
-if (cluster.isPrimary) { // أو cluster.isMaster للإصدارات القديمة
+// طباعة المتغيرات للتأكد (في الماستر فقط)
+console.log('🔥 Master process env:');
+console.log('NODE_ENV:', process.env.NODE_ENV);
+console.log('USE_REDIS:', process.env.USE_REDIS);
+console.log('REDIS_HOST:', process.env.REDIS_HOST);
+
+if (cluster.isPrimary) {
   console.log(`Master process ${process.pid} running`);
   console.log(`Starting ${numCPUs} workers`);
 
   for (let i = 0; i < numCPUs; i++) {
-    cluster.fork();
+    // ✅ مهم: مرر المتغيرات للـ workers
+    const worker = cluster.fork();
   }
 
   cluster.on("exit", (worker) => {
@@ -23,6 +30,10 @@ if (cluster.isPrimary) { // أو cluster.isMaster للإصدارات القدي�
   });
 
 } else {
+  // ✅ في الـ worker، تأكد إن المتغيرات موجودة
+  console.log(`Worker ${process.pid} started with env:`);
+  console.log('USE_REDIS:', process.env.USE_REDIS);
+  
   app.listen(PORT, () => {
     console.log(`Worker ${process.pid} running on port ${PORT}`);
   });
